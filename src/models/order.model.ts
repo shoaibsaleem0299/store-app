@@ -79,6 +79,16 @@ export class OrderModel extends BaseModel<Order> {
             unitPrice: orderItem.unitPrice,
           },
         });
+
+        // Decrement stock for the ordered variant
+        await tx.variant.update({
+          where: { id: orderItem.variantId },
+          data: {
+            stockQty: {
+              decrement: orderItem.quantity,
+            },
+          },
+        });
       }
 
       return newOrder;
@@ -130,5 +140,50 @@ export class OrderModel extends BaseModel<Order> {
     }
 
     return snake;
+  }
+
+  override async update(id: string | number, payload: Partial<Order>) {
+    if (payload.status) {
+      const currentOrder = await this.prisma.order.findUnique({
+        where: { id: this.parseId(id) as string },
+        include: { orderItems: true }
+      });
+      
+      if (currentOrder) {
+        if (payload.status === "cancelled" && currentOrder.status !== "cancelled") {
+          for (const item of currentOrder.orderItems) {
+            await this.prisma.variant.update({
+              where: { id: item.variantId },
+              data: { stockQty: { increment: item.quantity } }
+            });
+          }
+        } else if (payload.status !== "cancelled" && currentOrder.status === "cancelled") {
+          for (const item of currentOrder.orderItems) {
+            await this.prisma.variant.update({
+              where: { id: item.variantId },
+              data: { stockQty: { decrement: item.quantity } }
+            });
+          }
+        }
+      }
+    }
+    return super.update(id, payload);
+  }
+
+  override async delete(id: string | number) {
+    const currentOrder = await this.prisma.order.findUnique({
+      where: { id: this.parseId(id) as string },
+      include: { orderItems: true }
+    });
+    
+    if (currentOrder && currentOrder.status !== "cancelled") {
+      for (const item of currentOrder.orderItems) {
+        await this.prisma.variant.update({
+          where: { id: item.variantId },
+          data: { stockQty: { increment: item.quantity } }
+        });
+      }
+    }
+    return super.delete(id);
   }
 }

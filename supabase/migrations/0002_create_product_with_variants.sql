@@ -204,7 +204,13 @@ BEGIN
   JOIN public.variants v ON c.variant_id = v.id
   WHERE c.user_id = p_buyer_id;
 
-  -- 4. Delete cart items
+  -- 4. Decrement stock for the variants
+  UPDATE public.variants v
+  SET stock_qty = v.stock_qty - c.quantity
+  FROM public.cart_items c
+  WHERE v.id = c.variant_id AND c.user_id = p_buyer_id;
+
+  -- 5. Delete cart items
   DELETE FROM public.cart_items WHERE user_id = p_buyer_id;
 
   RETURN v_order_id;
