@@ -1,24 +1,15 @@
-import { supabase } from "@/lib/supabase";
-
 export const storageService = {
-  async uploadImage(file: File, bucket = "uploads"): Promise<string> {
-    if (!file) throw new Error("No file provided");
+  // Uploads go through the server, which holds the storage key.
+  async uploadImage(file: File): Promise<string> {
+    const body = new FormData();
+    body.append("file", file);
 
-    const fileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-
-    const { data, error } = await supabase.storage
-      .from(bucket)
-      .upload(fileName, file);
-
-    if (error) {
-      console.error("Supabase upload error:", error);
-      throw new Error(error.message);
+    const res = await fetch("/api/admin/uploads", { method: "POST", body });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.success) {
+      throw new Error(json?.message || "Failed to upload image");
     }
 
-    const { data: urlData } = supabase.storage
-      .from(bucket)
-      .getPublicUrl(data.path);
-
-    return urlData.publicUrl;
-  }
+    return json.data.url;
+  },
 };

@@ -31,19 +31,16 @@ export const authService = {
 
   async getCurrentUser() {
     const token = getCookie("token") as string;
-    console.log("getCurrentUser: token from cookie:", token);
     if (!token) return null;
     try {
       const decoded: any = jwtDecode(token);
-      console.log("getCurrentUser: decoded JWT:", decoded);
       return {
         id: decoded.id,
         email: decoded.email,
         role: decoded.role,
         fullName: decoded.fullName,
       };
-    } catch (err) {
-      console.error("getCurrentUser: jwtDecode error:", err);
+    } catch {
       return null;
     }
   },

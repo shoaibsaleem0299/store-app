@@ -1,4 +1,3 @@
-import { PrismaClient } from "@/generated/client";
 import { BaseModel } from "./base.model";
 
 export interface Customer {
@@ -20,45 +19,16 @@ export class CustomerModel extends BaseModel<Customer> {
     super("profile");
   }
 
-  async findByPhone(phone: string) {
-    const data = await this.prisma.profile.findFirst({
-      where: { phone },
-    });
-    return data ? this.toSnakeCase(data) : null;
-  }
+  // Password hashes never leave the database
+  override async findAll(filters: Record<string, any> = {}, page = 1, limit = 20) {
+    const where = this.parseFilters(filters);
+    delete where.password;
 
-  async createCheckoutUser(payload: {
-    phone: string;
-    email?: string;
-    full_name: string;
-    address_line: string;
-    city: string;
-    state: string;
-    postal_code: string;
-    country: string;
-  }) {
-    const bcrypt = await import("bcrypt");
-    const hashedPassword = await bcrypt.hash("12345678", 10);
-    const userId = crypto.randomUUID();
+    const [data, total] = await Promise.all([
+      this.prisma.profile.findMany({ where, skip: (page - 1) * limit, take: limit, omit: { password: true } }),
+      this.prisma.profile.count({ where }),
+    ]);
 
-    const email = payload.email || payload.phone;
-
-    const user = await this.prisma.profile.create({
-      data: {
-        id: userId,
-        email,
-        phone: payload.phone,
-        password: hashedPassword,
-        fullName: payload.full_name,
-        addressLine: payload.address_line,
-        city: payload.city,
-        state: payload.state,
-        postalCode: payload.postal_code,
-        country: payload.country,
-        role: "customer",
-      },
-    });
-
-    return this.toSnakeCase(user);
+    return { data: this.toSnakeCase(data) as Customer[], total };
   }
 }

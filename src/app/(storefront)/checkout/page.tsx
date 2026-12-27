@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PriceTag } from "@/components/shared/PriceTag";
 import { toast } from "sonner";
+import { shippingFee } from "@/utils/shipping";
 import Link from "next/link";
 
 const checkoutSchema = z.object({
@@ -66,7 +67,7 @@ export default function CheckoutPage() {
     const price = item.variants?.promo_price ?? item.variants?.price ?? 0;
     return acc + price * item.quantity;
   }, 0);
-  const shipping = subtotal > 5000 ? 0 : 250;
+  const shipping = shippingFee(subtotal);
   const total = subtotal + shipping;
 
   const onSubmit = async (values: CheckoutFormValues) => {

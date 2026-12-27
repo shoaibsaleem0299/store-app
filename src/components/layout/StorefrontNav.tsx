@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Search, LogOut, LayoutDashboard, ShoppingBag, User } from "lucide-react";
+import { Search, LogOut, LayoutDashboard, ShoppingBag, User, KeyRound } from "lucide-react";
 
 export function StorefrontNav() {
   const dispatch = useDispatch<AppDispatch>();
@@ -105,6 +105,12 @@ export function StorefrontNav() {
                     </Link>
                   </DropdownMenuItem>
                 )}
+                <DropdownMenuItem asChild>
+                  <Link href="/account" className="flex items-center cursor-pointer font-medium text-sm">
+                    <KeyRound className="mr-2 h-4 w-4" />
+                    <span>Change Password</span>
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator className="border-border" />
                 <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:bg-destructive/10 cursor-pointer font-medium text-sm">
                   <LogOut className="mr-2 h-4 w-4" />

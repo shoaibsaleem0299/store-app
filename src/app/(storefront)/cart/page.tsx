@@ -8,6 +8,8 @@ import { PriceTag } from "@/components/shared/PriceTag";
 import { ShoppingBag, Plus, Minus, Trash2, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { FREE_SHIPPING_FROM, shippingFee } from "@/utils/shipping";
+
 export default function CartPage() {
   const dispatch = useDispatch<AppDispatch>();
   const { items, loading } = useSelector((state: RootState) => state.cart);
@@ -16,7 +18,7 @@ export default function CartPage() {
     const price = item.variants?.promo_price ?? item.variants?.price ?? 0;
     return acc + price * item.quantity;
   }, 0);
-  const shipping = subtotal > 5000 ? 0 : 250; // free shipping over 5000 PKR
+  const shipping = shippingFee(subtotal);
   const total = subtotal + shipping;
 
   const handleUpdateQty = (id: number, currentQty: number, delta: number, stockQty: number) => {
@@ -143,7 +145,7 @@ export default function CartPage() {
               <p className="text-xs text-muted-foreground bg-muted p-2 rounded-md">
                 Add{" "}
                 <span className="font-semibold text-primary">
-                  {((5000 - subtotal) > 0 ? (5000 - subtotal) : 0).toLocaleString("en-PK", {
+                  {Math.max(FREE_SHIPPING_FROM - subtotal, 0).toLocaleString("en-PK", {
                     style: "currency",
                     currency: "PKR",
                   })}

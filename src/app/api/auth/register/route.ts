@@ -2,16 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey123";
+import { registerSchema } from "@/lib/authSchema";
+import { getJwtSecret } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password, fullName } = await req.json();
-
-    if (!email || !password) {
-      return NextResponse.json({ success: false, message: "Email and password are required" }, { status: 400 });
+    const parsed = registerSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, message: parsed.error.issues[0].message }, { status: 400 });
     }
+    const { email, password, fullName } = parsed.data;
 
     const existingUser = await prisma.profile.findFirst({
       where: { email },
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: "7d" }
     );
 

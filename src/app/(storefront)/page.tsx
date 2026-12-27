@@ -27,9 +27,9 @@ export default function HomePage() {
       {/* Hero Section */}
       <section className="relative w-full h-[70vh] md:h-[85vh] bg-secondary overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop"
+          src="/images/hero-banner.jpg"
           alt="Fashion Model"
-          className="absolute inset-0 w-full h-full object-cover object-top opacity-90"
+          className="absolute inset-0 w-full h-full object-cover object-top opacity-1000"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/40 to-transparent"></div>
         <div className="absolute inset-0 flex items-center">
@@ -39,10 +39,10 @@ export default function HomePage() {
                 Redefining Streetwear Essentials
               </p>
               <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-none mb-6">
-                Daily Winds<br />For Colors
+                Elegance in<br />Every Drape
               </h1>
               <p className="text-sm md:text-base opacity-80 max-w-md leading-relaxed font-medium mb-10">
-                Premium fabrics, versatile fits, and effortless styling designed for daily comfort and movement.              </p>
+                Impeccably stitched kurtis, flowing silk organza dupattas, and handcrafted scarves crafted for everyday luxury and timeless grace.         </p>
               <a href="#collection" className="inline-block bg-foreground text-background px-8 py-3 text-xs uppercase tracking-[0.2em] font-bold hover:bg-foreground/80 transition-colors">
                 VIEW COLLECTION
               </a>

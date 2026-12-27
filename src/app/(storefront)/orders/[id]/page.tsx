@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import Link from "next/link";
-import { ChevronLeft, CreditCard, Landmark, CheckCircle, Package } from "lucide-react";
+import { ChevronLeft, CheckCircle, Package } from "lucide-react";
 
 export default function OrderDetailPage() {
   const params = useParams();
@@ -17,7 +17,6 @@ export default function OrderDetailPage() {
   
   const [order, setOrder] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [paying, setPaying] = useState(false);
 
   const fetchOrderDetails = async () => {
     try {
@@ -40,24 +39,6 @@ export default function OrderDetailPage() {
       fetchOrderDetails();
     }
   }, [id]);
-
-  const handleSimulatePayment = async () => {
-    setPaying(true);
-    try {
-      const res = await fetch(`/api/orders/${id}/pay`, { method: "POST" });
-      const json = await res.json();
-      if (json.success) {
-        toast.success("Payment simulated successfully! Stock decremented.");
-        await fetchOrderDetails();
-      } else {
-        toast.error(json.message || "Payment simulation failed.");
-      }
-    } catch (err: any) {
-      toast.error("Failed to process payment.");
-    } finally {
-      setPaying(false);
-    }
-  };
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -147,37 +128,12 @@ export default function OrderDetailPage() {
             </CardContent>
           </Card>
 
-          {/* Payment Section for Pending Orders */}
           {order.status.toLowerCase() === "pending" && (
-            <Card className="border-amber-250 bg-amber-50/20 dark:bg-amber-950/10 shadow-sm border">
+            <Card className="border-border shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-amber-600" /> Simulated Payment Portal
-                </CardTitle>
-                <CardDescription>
-                  This order is currently pending payment. Click below to simulate a successful checkout.
-                </CardDescription>
+                <CardTitle className="text-lg">Cash on Delivery</CardTitle>
+                <CardDescription>Please keep the total amount ready to pay when your parcel arrives.</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-                  <div>
-                    <p className="text-xs text-muted-foreground font-semibold">Payment Amount</p>
-                    <p className="text-2xl font-bold text-foreground">
-                      {Number(order.total_amount).toLocaleString("en-PK", {
-                        style: "currency",
-                        currency: "PKR",
-                      })}
-                    </p>
-                  </div>
-                  <Button
-                    className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold"
-                    disabled={paying}
-                    onClick={handleSimulatePayment}
-                  >
-                    {paying ? "Processing..." : "Simulate Stripe Checkout Success"}
-                  </Button>
-                </div>
-              </CardContent>
             </Card>
           )}
 
@@ -207,7 +163,7 @@ export default function OrderDetailPage() {
             <CardContent className="space-y-4 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground font-semibold">Customer</p>
-                <p className="font-semibold">{order.shipping_address?.fullName}</p>
+                <p className="font-semibold">{order.shipping_address?.full_name}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-semibold">Phone</p>
@@ -216,8 +172,8 @@ export default function OrderDetailPage() {
               <div>
                 <p className="text-xs text-muted-foreground font-semibold">Address</p>
                 <p className="font-semibold">
-                  {order.shipping_address?.addressLine},<br />
-                  {order.shipping_address?.city}, {order.shipping_address?.state}, {order.shipping_address?.zipCode}
+                  {order.shipping_address?.address_line},<br />
+                  {order.shipping_address?.city}, {order.shipping_address?.state}, {order.shipping_address?.zip_code}
                 </p>
               </div>
             </CardContent>

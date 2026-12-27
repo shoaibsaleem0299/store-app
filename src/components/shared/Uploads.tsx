@@ -5,12 +5,11 @@ import { toast } from 'sonner';
 
 interface UploadsProps {
   onUploadSuccess: (url: string) => void;
-  bucket?: string;
   className?: string;
   compact?: boolean;
 }
 
-export function Uploads({ onUploadSuccess, bucket = 'uploads', className = "", compact = false }: UploadsProps) {
+export function Uploads({ onUploadSuccess, className = "", compact = false }: UploadsProps) {
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -20,7 +19,7 @@ export function Uploads({ onUploadSuccess, bucket = 'uploads', className = "", c
 
     setIsUploading(true);
     try {
-      const url = await storageService.uploadImage(file, bucket);
+      const url = await storageService.uploadImage(file);
       onUploadSuccess(url);
       toast.success("File uploaded successfully!");
     } catch (err: any) {

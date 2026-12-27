@@ -1,21 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
+import { getJwtSecret } from "@/lib/jwt";
 
-const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey123";
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: string;
+}
 
-export async function withAuth(req: NextRequest) {
+/** The signed-in user, or null for a visitor. */
+export function getSessionUser(req: NextRequest): SessionUser | null {
   const authHeader = req.headers.get("authorization");
   const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
   const token = bearerToken || req.cookies.get("token")?.value;
-  
-  if (!token) {
-    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
-  }
+  if (!token) return null;
 
+  const secret = getJwtSecret();
   try {
-    const user = jwt.verify(token, JWT_SECRET) as { id: string; email: string; role: string };
-    return user;
-  } catch (err) {
-    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    return jwt.verify(token, secret) as SessionUser;
+  } catch {
+    return null;
   }
+}
+
+export async function withAuth(req: NextRequest) {
+  return getSessionUser(req) ?? NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
 }
